@@ -1,0 +1,36 @@
+Practical 1:
+1.create an ec2 instance (give name, amazon Linux,instance type free, generate key pair, allow  ssh,http and https)
+2.launch the instance
+3.connect ec2
+  a. click on connect
+  b. select ec2 instance connect
+  c. click on connect
+4. it will open an terminal
+5.start hosting now
+  
+commands:
+1.sudo su -
+2.yum update -y
+3. yum install -y httpd
+4. systemctl status httpd
+5. mkdir temp
+6. cd temp/
+7. wget (after that paste the link of any website from "free css " platform (it should be a zip file))
+8. ls -lrt
+9. unzip complex.zip (any name instead of complex.zip that you have downloaded)
+10. ls -lrt
+11. cd complex (or in any folder)
+12. ls -lrt
+13. mv * /var/www/html/
+14.cd /var/www/html/
+15. ls - lrt
+
+to check if everthing is working fine (go to public ip address copy it and paste it inside the browser)
+if not working then go to security groups and add http and httpd in inbound rules 
+4. systemctl status httpd
+enable  httpd
+--> systemctl enable httpd
+--->  systemctl start httpd
+---> systemctl status httpd
+
+

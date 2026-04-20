@@ -1,0 +1,148 @@
+practical 6:
+
+
+## **1️⃣ Launch 2 EC2 instances**
+
+* Go to AWS Console → EC2 → Launch Instance
+
+* Name it **WebServer-1**, choose **Amazon Linux 2023 AMI**, select **t2.micro (free tier)**
+
+* Create a **Key Pair** (download the `.pem` file — keep it safe)
+
+* Security Group: allow **HTTP port 80** and **SSH port 22** from anywhere
+
+* In **Advanced Details → User Data**, paste this script:
+--------------------------------------------------------------------
+#!/bin/bash
+yum update -y
+yum install -y httpd
+systemctl start httpd
+systemctl enable httpd
+echo "<h1>Hello from WebServer-1</h1>" > /var/www/html/index.html
+--------------------------------------------------------------------------
+
+* Click **Launch Instance**
+
+* Repeat everything for **WebServer-2**
+  👉 change the name and the h1 text to **"WebServer-2"**
+
+🔵 Both instances must be in the **same VPC and region**
+
+---
+
+## **2️⃣ Create a Security Group for ELB**
+
+* Go to **EC2 → Security Groups → Create Security Group**
+
+* Name: **ELB-SG**, Description: *"For load balancer"*
+
+* Inbound Rule:
+
+  * Type = **HTTP**
+  * Port = **80**
+  * Source = **Anywhere (0.0.0.0/0)**
+
+* Click **Create Security Group** → note down its ID
+
+🟡 Now go back and edit your ec2 **WebServer-SG**
+👉 change HTTP source from **Anywhere → ELB-SG ID**
+👉 This means only load balancer can access your servers
+
+---
+
+## **3️⃣ Create a Target Group**
+
+* Go to **EC2 → Target Groups → Create Target Group**
+
+* Target type: **Instances**
+
+* Name: **MyTargetGroup**
+
+* Protocol: **HTTP**
+
+* Port: **80**
+
+* VPC: choose your **default VPC**
+
+* Click **Next** → tick both **WebServer-1** and **WebServer-2**
+
+* Click **Include as pending below** → then **Create Target Group**
+
+🔵 Health check path is “/” by default — leave it as is
+
+---
+
+## **4️⃣ Create the Load Balancer**
+
+* Go to **EC2 → Load Balancers → Create Load Balancer**
+
+* Choose **Application Load Balancer** → click **Create**
+
+* Name: **MyALB**
+
+* Scheme: **Internet-facing**
+
+* IP type: **IPv4**
+
+* Under **Mappings**:
+
+  * Select your **VPC**
+  * Tick at least **2 availability zones**
+
+* Security Group:
+
+  * Remove default
+  * Add **ELB-SG**
+
+* Listener:
+
+  * Protocol: **HTTP**
+  * Port: **80**
+  * Forward to: **MyTargetGroup**
+
+* Click **Create Load Balancer**
+  👉 wait ~2 minutes for it to become **Active**
+
+🟡 You MUST select at least 2 subnets or AWS will not let you proceed
+
+---
+
+## **5️⃣ Check health of instances**
+
+* Go to **EC2 → Target Groups → MyTargetGroup → Targets tab**
+
+* Wait **1–2 minutes**
+  👉 both servers should show **healthy** (green)
+
+* If status shows **unhealthy**:
+
+```bash
+systemctl status httpd
+```
+
+* If httpd is not running:
+
+```bash
+systemctl start httpd
+```
+
+---
+
+## **6️⃣ Test the load balancer**
+
+* Go to **EC2 → Load Balancers -> MyALB**
+* Copy the **DNS name** of your Load Balancer
+* Paste it in browser
+
+👉 You should see:
+
+* “Hello from WebServer-1”
+* OR “Hello from WebServer-2”
+
+(refresh to see switching)
+
+---
+
+If you want, I can also:
+👉 debug if your health check fails
+👉 or help you deploy your React/Java project on this setup 👍

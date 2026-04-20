@@ -1,0 +1,37 @@
+Practical 2: host a website on aws s3
+
+1. go to aws
+2. go to s3
+3. create a bucket (name it, keep everything default for now)
+4. create bucket
+5. click on the bucket
+6.upload all the files of the website
+7.click index.html
+8. click the url to access the website
+
+it will show error  (access denies)
+
+9.   go  to properties
+10. go to static website hosting (click on edit)
+11. enable 
+12. host  a static website
+13. give the name(index.html) --> save changes
+
+14. refresh
+
+15. go to permissions
+16. block public access --> edit--> uncheck the box --> save changes
+
+17.select all the objects(i.e uploaded files)
+18.  go to permissions 
+19. go to object ownership
+20. click on edit --> enable acl -> acknowledge this --> save changes
+
+21 . no go back select all the objects
+22. go to actions
+23. make public using acl
+24. make public
+
+refresh and you are done
+
+

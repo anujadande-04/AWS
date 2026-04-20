@@ -1,0 +1,77 @@
+practical 4:
+
+create a bucket first
+
+1. go to amazon s3 
+2.create a bucket
+3. name it (anuja-trigger-bucket)
+4. enable acl and uncheck block public access also acknowledge it.
+5. create a bucket.
+
+
+Go to IAm dashboard
+1. go to roles
+2. click on create role
+3.trusted entity type - (choose first option)
+4.  choose use case- lambda --> go to next
+5. add some policies
+     a. type - s3full --> choose (AmazonS3FullAccess)
+     b. type- lambda --> choose(AWSLambdaBasicExecutionRole)
+     c. type- cloudwatch --> choose( CloudWatchLogsFullAccess and CloudWatchLogsReadOnlyAccess)
+6. give names to role -->(lambda-function)--> create role
+
+7.go to roles --> click on "lambda-funtion"(it will show a lambda dashboard)
+8. click on create function --> name it (anuja-s3-trigger)--> 
+9. runtime --> python 3.9
+10. change default execution role --> select "use exixting role" --> choose "lambda-function " (this is the role we have already created)
+11. click on create function. (it will move you on th edifferent page)
+
+on that new page 
+1. go to "code" tab
+
+--before that create one trigger--
+1. go to s3 bucket 
+2. click/ select on the bucket you have created
+3. go to the properties
+4.find "event notification" --> click on "create event notification"
+5. give name to that event (anuja-event)
+6. keep everything as default 
+7. in object creation --> select "PUT"
+8. in destination choose --> lambda function --> choose from your lambda function --> select "lambda function" --> create event
+
+-- now again go to that lambda page
+1. go to code tab
+2. remove the complete code from this  and pasted the following code there:
+ code :    import json
+import boto3
+
+def lambda_handler(event, context):
+    # Initialize S3 client
+    s3 = boto3.client('s3')
+
+    # Extract bucket name and file name from the event
+    for record in event['Records']:
+        bucket_name = record['s3']['bucket']['name']
+        file_name = record['s3']['object']['key']
+
+        print(f"New file detected: {file_name} in bucket {bucket_name}")
+
+        # Read the file content (for text files)
+        response = s3.get_object(Bucket=bucket_name, Key=file_name)
+        file_content = response['Body'].read().decode('utf-8')
+
+        print("File Content:", file_content)
+
+    return {
+        'statusCode': 200,
+        'body': json.dumps('File processed successfully!')
+    }
+
+3. paste this in a code source and click on deploy
+
+4.  go to moitor tab
+5. now go to s3 bucket --> upload --> add file --> upload file( upload any image here)
+6. again go to monitr tab --> refresh it --> scroll dowm and check for logs --> set time to 1 hour
+
+again refresh and see the logs
+

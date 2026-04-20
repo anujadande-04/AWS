@@ -1,0 +1,268 @@
+ PRACTICAL 3: Create VPC + Configure Security Groups + NACL
+
+Goal:
+Create a secure AWS network where only allowed traffic can access EC2.
+
+# STEP 1 — Open AWS VPC Dashboard
+
+1. Login AWS Console
+2. In search bar → type **VPC**
+3. Open **VPC Dashboard**
+
+---
+
+# STEP 2 — Create Custom VPC
+
+Click **Create VPC**
+
+Select:
+ **VPC only**
+
+Fill details:
+
+| Field            | Value       |
+| ---------------- | -----------   |
+| Name tag     | My-VPC   |
+| IPv4 CIDR  | 10.0.0.0/16 |
+| Tenancy       | Default     |
+
+Click **Create VPC**
+
+✔ VPC created.
+
+---
+
+# STEP 3 — Create Public Subnet
+
+Left side → Click **Subnets → Create subnet**
+
+Fill:
+
+| Field              | Value         |
+| -----------         | ------------- |
+| VPC              | My-VPC        |
+| Subnet name  | Public-Subnet |
+| AZ                | Any           |
+| IPv4 CIDR    | 10.0.1.0/24   |
+
+Click **Create subnet**
+
+---
+
+# STEP 4 — Enable Auto Public IP
+
+1. Open **Subnets**
+2. Select **Public-Subnet**
+3. Click **Actions → Edit subnet settings**
+4. Tick ✔ **Enable auto-assign public IPv4**
+5. Save
+
+This gives EC2 public internet access.
+
+---
+
+# STEP 5 — Create Internet Gateway
+
+Left panel → **Internet Gateways → Create**
+
+Name: My-IGW
+```
+
+Click **Create**
+
+Now attach it:
+
+1. Select IGW
+2. Click **Actions → Attach to VPC**
+3. Select **My-VPC**
+4. Attach
+
+---
+
+# STEP 6 — Create Route Table (Internet Access)
+
+Go to **Route Tables → Create route table**
+
+Fill:
+
+```
+Name: Public-Route-Table
+VPC: My-VPC
+```
+
+Click **Create**
+
+---
+
+## Add Internet Route
+
+1. Select route table
+2. Go to **Routes tab → Edit routes**
+3. Click **Add route**
+
+Add:
+
+```
+Destination: 0.0.0.0/0
+Target: Internet Gateway → My-IGW
+```
+
+Save.
+
+---
+
+## Associate Route Table with Subnet
+
+1. Go to **Subnet associations**
+2. Click **Edit**
+3. Select **Public-Subnet**
+4. Save
+
+✔ Internet ready.
+
+---
+
+# STEP 7 — Create Security Group (Instance Firewall)
+
+Go to **Security Groups → Create**
+
+Fill:
+
+| Field      | Value     |
+| -----        | ------       |
+| Name     | Web-SG |
+| VPC      | My-VPC |
+
+### Add Inbound Rules
+
+Click **Add rule**
+
+Add these 2 rules:
+
+| Type  | Port    | Source   |
+| ----     | ----     | -------- |
+| SSH  |   22       | My IP    |
+| HTTP |  80   | Anywhere |
+
+Outbound → keep default.
+
+Click **Create security group**
+
+---
+
+# STEP 8 — Create Network ACL (Subnet Firewall)
+
+Go to **Network ACLs → Create**
+
+Fill:
+
+```
+Name: My-NACL
+VPC: My-VPC
+```
+
+Create.
+
+---
+
+## Associate NACL with Subnet
+
+1. Select **My-NACL**
+2. Go to **Subnet associations → Edit**
+3. Select **Public-Subnet**
+4. Save
+
+---
+
+## Configure INBOUND Rules (Restrict Access)
+
+Open **Inbound Rules → Edit**
+
+Delete default rule and add:
+
+| Rule No  | Type                 | Source     | Allow/Deny |
+| -------      | -----------            | ---------     | ---------- |
+| 100        | HTTP 80           | 0.0.0.0/0  | ALLOW      |
+| 110        | SSH 22             | My IP      | ALLOW      |
+| 120       | ALL TRAFFIC  | 0.0.0.0/0   | DENY       |
+
+Save.
+
+---
+
+## Configure OUTBOUND Rules
+
+Edit outbound rules → keep:
+
+```
+Allow ALL traffic
+```
+
+Save.
+
+✔ NACL configured.
+
+---
+
+# STEP 9 — Launch EC2 in this VPC
+
+Go to **EC2 → Launch Instance**
+
+Fill:
+
+| Field         | Value         |
+| ------------- | ------------- |
+| Name          | My-Web-Server |
+| AMI           | Amazon Linux  |
+| Instance type | t2.micro      |
+
+### Key Pair
+
+Create or select existing key.
+
+---
+
+### Network Settings (IMPORTANT)
+
+Click **Edit**
+
+Set:
+
+```
+VPC → My-VPC
+Subnet → Public-Subnet
+Auto assign public IP → Enable
+Security Group → Select existing → Web-SG
+```
+
+Click **Launch Instance**
+
+---
+
+# RESULT TEST ✅
+
+1. Copy EC2 Public IP
+2. Open browser:
+
+```
+http://Public-IP
+```
+
+If page loads → SUCCESS 🎉
+
+Your network is now **secured using multiple layers**.
+
+---
+
+# What You Demonstrated in Practical
+
+You successfully:
+
+* Created isolated AWS network (VPC)
+* Allowed only specific ports (22, 80)
+* Blocked unwanted traffic using NACL
+* Applied layered security
+
+---
+
+If you want, I can give **short viva answers** next 😊
