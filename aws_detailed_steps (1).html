@@ -1,0 +1,992 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:1rem 0;font-family:var(--font-sans)}
+.prac-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.nav-btn{font-size:12px;padding:6px 12px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all 0.15s}
+.nav-btn:hover{background:var(--color-background-secondary)}
+.nav-btn.active{font-weight:500;color:var(--color-text-primary);border-color:var(--color-border-primary);background:var(--color-background-secondary)}
+.prac-title{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.prac-desc{font-size:13px;color:var(--color-text-secondary);margin-bottom:18px;line-height:1.6}
+.what-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:18px;border-left:3px solid #378ADD;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+.what-label{font-size:11px;font-weight:500;color:#185FA5;margin-bottom:4px}
+.what-text{font-size:13px;color:var(--color-text-primary);line-height:1.6}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.06em;margin:16px 0 8px}
+.step-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:8px;overflow:hidden;background:var(--color-background-primary)}
+.step-head{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;cursor:pointer}
+.step-head:hover{background:var(--color-background-secondary)}
+.step-circle{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;margin-top:1px}
+.step-main{flex:1}
+.step-title{font-size:13px;font-weight:500;color:var(--color-text-primary);line-height:1.4}
+.step-where{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.step-arrow{font-size:10px;color:var(--color-text-secondary);flex-shrink:0;margin-top:5px;transition:transform 0.2s}
+.step-arrow.open{transform:rotate(90deg)}
+.step-body{display:none;padding:0 14px 14px 50px;border-top:0.5px solid var(--color-border-tertiary)}
+.step-body.open{display:block}
+.detail-row{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--color-border-primary);flex-shrink:0;margin-top:6px}
+.detail-text{font-size:13px;color:var(--color-text-primary);line-height:1.6}
+.detail-text code{font-family:var(--font-mono);font-size:11px;background:var(--color-background-secondary);padding:2px 6px;border-radius:4px;color:var(--color-text-primary);display:inline-block;margin:2px 0}
+.warn-box{background:#FFF8E6;border:0.5px solid #FAC775;border-radius:var(--border-radius-md);padding:8px 12px;margin-top:10px;font-size:12px;color:#633806;line-height:1.5}
+.success-box{background:#EAF3DE;border:0.5px solid #C0DD97;border-radius:var(--border-radius-md);padding:8px 12px;margin-top:10px;font-size:12px;color:#27500A;line-height:1.5}
+.img-box{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 12px;margin-top:8px;font-size:12px;color:var(--color-text-secondary);display:flex;align-items:center;gap:8px}
+.progress{display:flex;gap:4px;margin-bottom:16px;align-items:center}
+.prog-dot{width:8px;height:8px;border-radius:50%;transition:all 0.2s}
+.prog-line{height:1px;flex:1;background:var(--color-border-tertiary)}
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">Detailed AWS practical steps for all 8 practicals</h2>
+<div class="prac-nav" id="nav"></div>
+<div id="content"></div>
+</div>
+
+<script>
+const practicals = [
+{
+  id:1, label:"P1: EC2 + Web Server",
+  accent:"#185FA5", accentBg:"#E6F1FB", accentTxt:"#0C447C",
+  title:"Practical 1 — EC2 Instance with Apache Web Server",
+  desc:"You will launch a virtual server (EC2) on AWS, connect to it, install Apache web server, and display a webpage. This is like renting a computer on the internet and putting a website on it.",
+  what:"EC2 = Elastic Compute Cloud. It is a virtual machine (computer) running in AWS data center. Apache is a web server software that serves HTML pages when someone visits your IP address in a browser.",
+  steps:[
+    {
+      title:"Open AWS Console and go to EC2",
+      where:"Browser → aws.amazon.com → Sign in",
+      details:[
+        "Open your browser and go to <code>https://aws.amazon.com</code>",
+        "Click <code>Sign In to the Console</code> (top right)",
+        "Enter your AWS account email and password",
+        "After login, in the search bar at top, type <code>EC2</code> and click EC2 from results",
+        "You are now on the EC2 Dashboard page"
+      ]
+    },
+    {
+      title:"Click 'Launch Instance'",
+      where:"EC2 Dashboard → Instances → Launch Instance",
+      details:[
+        "On the EC2 dashboard, look for the orange button that says <code>Launch instance</code>",
+        "Click it — a new page opens where you configure your virtual machine"
+      ]
+    },
+    {
+      title:"Give your instance a name",
+      where:"Name and tags section",
+      details:[
+        "At the top you see a field: <code>Name</code>",
+        "Type any name like <code>MyWebServer</code>",
+        "This is just a label to identify your server"
+      ]
+    },
+    {
+      title:"Choose the Operating System (AMI)",
+      where:"Application and OS Images section",
+      details:[
+        "Scroll down to <code>Application and OS Images (Amazon Machine Image)</code>",
+        "You will see several OS options — click <code>Amazon Linux</code> (it has a green 'Free tier eligible' badge)",
+        "Make sure <code>Amazon Linux 2 AMI</code> is selected in the dropdown below it",
+        "This is the operating system of your server — similar to Windows but it is Linux"
+      ],
+      warn:"Always pick 'Free tier eligible' options to avoid charges"
+    },
+    {
+      title:"Choose instance type (server size)",
+      where:"Instance type section",
+      details:[
+        "Scroll down to <code>Instance type</code>",
+        "Make sure <code>t2.micro</code> is selected (it shows 'Free tier eligible')",
+        "t2.micro = 1 CPU + 1GB RAM — enough for a demo web server"
+      ]
+    },
+    {
+      title:"Create a Key Pair (to login to server)",
+      where:"Key pair section",
+      details:[
+        "Scroll down to <code>Key pair (login)</code>",
+        "Click <code>Create new key pair</code>",
+        "In the popup: Key pair name = type <code>mykey</code>",
+        "Key pair type = RSA, Private key file format = <code>.pem</code>",
+        "Click <code>Create key pair</code> — a file <code>mykey.pem</code> will download automatically",
+        "SAVE THIS FILE — you need it to connect to the server. Do not lose it!"
+      ],
+      warn:"If you lose the .pem file, you cannot log in to your server"
+    },
+    {
+      title:"Configure Security Group (Firewall rules)",
+      where:"Network settings section",
+      details:[
+        "Scroll to <code>Network settings</code>",
+        "Click <code>Edit</code> button on the right side",
+        "You will see one rule already: SSH on port 22 — keep it",
+        "Click <code>Add security group rule</code> button",
+        "New rule: Type = <code>HTTP</code>, Port = <code>80</code>, Source = <code>Anywhere (0.0.0.0/0)</code>",
+        "This rule allows anyone on the internet to visit your website on port 80"
+      ]
+    },
+    {
+      title:"Launch the instance",
+      where:"Bottom of the page",
+      details:[
+        "Scroll to the bottom right — click the orange <code>Launch instance</code> button",
+        "You will see a success message: 'Successfully initiated launch'",
+        "Click <code>View all instances</code> to go back to instances list",
+        "Wait 1-2 minutes — the Instance State will change from <code>Pending</code> to <code>Running</code>",
+        "Once running, click on your instance name to see its details",
+        "Note down the <code>Public IPv4 address</code> — example: 54.23.11.45"
+      ],
+      success:"Instance state shows 'Running' with a green dot = server is ON"
+    },
+    {
+      title:"Connect to the server using SSH",
+      where:"Your computer terminal / PuTTY",
+      details:[
+        "On Windows: Use <code>PuTTY</code> or Windows Terminal or Git Bash",
+        "On Mac/Linux: Open Terminal",
+        "First, set permission on the key file (Mac/Linux only): <code>chmod 400 mykey.pem</code>",
+        "SSH command: <code>ssh -i mykey.pem ec2-user@YOUR_PUBLIC_IP</code>",
+        "Replace <code>YOUR_PUBLIC_IP</code> with the actual IP you noted (e.g. 54.23.11.45)",
+        "When asked 'Are you sure you want to continue connecting?' — type <code>yes</code> and press Enter",
+        "You are now INSIDE your cloud server! You will see a prompt like: <code>[ec2-user@ip-... ~]$</code>"
+      ],
+      warn:"On Windows with PuTTY: convert .pem to .ppk using PuTTYgen first"
+    },
+    {
+      title:"Install Apache web server",
+      where:"Inside the SSH terminal",
+      details:[
+        "Type this command and press Enter: <code>sudo yum update -y</code>  (updates the system)",
+        "Then type: <code>sudo yum install httpd -y</code>  (installs Apache)",
+        "Then start Apache: <code>sudo systemctl start httpd</code>",
+        "Enable it to start on reboot: <code>sudo systemctl enable httpd</code>",
+        "Check it is running: <code>sudo systemctl status httpd</code>  — should show 'active (running)'"
+      ]
+    },
+    {
+      title:"Create your web page",
+      where:"Inside the SSH terminal",
+      details:[
+        "Type this command to create an index.html file:",
+        "<code>echo '&lt;html&gt;&lt;h1&gt;Hello from My AWS Server!&lt;/h1&gt;&lt;/html&gt;' | sudo tee /var/www/html/index.html</code>",
+        "This creates a simple webpage file that Apache will serve"
+      ]
+    },
+    {
+      title:"Test in browser — done!",
+      where:"Your browser",
+      details:[
+        "Open a new browser tab",
+        "Type: <code>http://YOUR_PUBLIC_IP</code>  (example: http://54.23.11.45)",
+        "Press Enter — you should see: Hello from My AWS Server!",
+        "Congratulations! Your web server is live on the internet!"
+      ],
+      success:"You can see your webpage in the browser = Practical 1 complete!"
+    }
+  ]
+},
+{
+  id:2, label:"P2: S3 Static Website",
+  accent:"#3B6D11", accentBg:"#EAF3DE", accentTxt:"#27500A",
+  title:"Practical 2 — S3 Bucket for Static Website Hosting",
+  desc:"You will create a storage bucket on AWS S3, upload an HTML file, and make it publicly accessible as a website — without any server!",
+  what:"S3 = Simple Storage Service. It stores files (called objects) in containers (called buckets). AWS can serve those files directly as a website — no EC2 or server needed. Perfect for HTML/CSS/JS websites.",
+  steps:[
+    {
+      title:"Go to S3 service",
+      where:"AWS Console → Search 'S3'",
+      details:[
+        "Login to AWS Console",
+        "In the top search bar, type <code>S3</code>",
+        "Click <code>S3</code> from the dropdown",
+        "You land on the S3 homepage showing your buckets (empty if new account)"
+      ]
+    },
+    {
+      title:"Create a new bucket",
+      where:"S3 homepage → Create bucket",
+      details:[
+        "Click the orange <code>Create bucket</code> button",
+        "Bucket name: type a unique name like <code>myname-website-2024</code> (must be globally unique — no spaces, all lowercase)",
+        "AWS Region: select <code>us-east-1 (N. Virginia)</code>",
+        "IMPORTANT: Scroll down to <code>Block Public Access settings</code>",
+        "UNCHECK the checkbox that says <code>Block all public access</code>",
+        "A warning appears — check the confirmation box below it",
+        "Leave all other settings as default",
+        "Scroll down and click <code>Create bucket</code>"
+      ],
+      warn:"You MUST uncheck 'Block all public access' — otherwise your website will not be visible to anyone"
+    },
+    {
+      title:"Create and upload index.html",
+      where:"Your computer → then S3 bucket",
+      details:[
+        "First, on your computer open Notepad (Windows) or TextEdit (Mac)",
+        "Type this simple HTML:",
+        "<code>&lt;html&gt;&lt;body&gt;&lt;h1&gt;My S3 Website&lt;/h1&gt;&lt;p&gt;This is hosted on AWS S3!&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</code>",
+        "Save the file as <code>index.html</code> on your Desktop",
+        "Now go back to S3 — click on your bucket name to open it",
+        "Click <code>Upload</code> button",
+        "Click <code>Add files</code> → select your <code>index.html</code> file",
+        "Scroll down and click <code>Upload</code>",
+        "Wait for success message"
+      ]
+    },
+    {
+      title:"Enable static website hosting",
+      where:"Bucket → Properties tab",
+      details:[
+        "Inside your bucket, click the <code>Properties</code> tab (top of page)",
+        "Scroll all the way down to <code>Static website hosting</code> section",
+        "Click <code>Edit</code>",
+        "Select <code>Enable</code>",
+        "Hosting type: <code>Host a static website</code>",
+        "Index document: type <code>index.html</code>",
+        "Click <code>Save changes</code>",
+        "Scroll back to Static website hosting — you will now see a website endpoint URL. Copy it!"
+      ]
+    },
+    {
+      title:"Add bucket policy to make it public",
+      where:"Bucket → Permissions tab",
+      details:[
+        "Click the <code>Permissions</code> tab",
+        "Scroll to <code>Bucket policy</code> section",
+        "Click <code>Edit</code>",
+        "Delete anything in the box and paste this policy (replace YOUR-BUCKET-NAME with your actual bucket name):",
+        "<code>{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::YOUR-BUCKET-NAME/*\"}]}</code>",
+        "Click <code>Save changes</code>"
+      ],
+      warn:"Replace YOUR-BUCKET-NAME in the policy with your actual bucket name exactly"
+    },
+    {
+      title:"Open your website",
+      where:"Browser",
+      details:[
+        "Go to <code>Properties</code> tab of your bucket",
+        "Scroll to <code>Static website hosting</code>",
+        "Click the <code>Bucket website endpoint</code> URL",
+        "Your webpage opens in a new tab — My S3 Website!",
+        "This URL can be shared with anyone in the world"
+      ],
+      success:"Website is live at the S3 endpoint URL = Practical 2 complete!"
+    }
+  ]
+},
+{
+  id:3, label:"P3: VPC + Security",
+  accent:"#854F0B", accentBg:"#FAEEDA", accentTxt:"#633806",
+  title:"Practical 3 — VPC with Security Groups and Network ACLs",
+  desc:"You will create your own private virtual network in AWS, set up subnets, configure firewall rules using Security Groups and Network ACLs to control who can access your resources.",
+  what:"VPC = Virtual Private Cloud. It is your own isolated network inside AWS — like having your own private section of the internet. Security Groups = firewall for individual instances. Network ACLs = firewall for entire subnets.",
+  steps:[
+    {
+      title:"Go to VPC service",
+      where:"AWS Console → Search 'VPC'",
+      details:[
+        "Login to AWS Console",
+        "Search for <code>VPC</code> in top search bar → click VPC",
+        "You land on VPC Dashboard"
+      ]
+    },
+    {
+      title:"Create a new VPC",
+      where:"VPC Dashboard → Your VPCs → Create VPC",
+      details:[
+        "On left menu click <code>Your VPCs</code>",
+        "Click <code>Create VPC</code> (orange button)",
+        "Resources to create: select <code>VPC only</code>",
+        "Name tag: type <code>MyVPC</code>",
+        "IPv4 CIDR block: type <code>10.0.0.0/16</code>  (this is your IP address range — gives 65,536 IPs)",
+        "IPv6 CIDR block: <code>No IPv6 CIDR block</code>",
+        "Tenancy: <code>Default</code>",
+        "Click <code>Create VPC</code>"
+      ]
+    },
+    {
+      title:"Create a Subnet inside the VPC",
+      where:"VPC → Subnets → Create subnet",
+      details:[
+        "On left menu click <code>Subnets</code>",
+        "Click <code>Create subnet</code>",
+        "VPC ID: from dropdown select <code>MyVPC</code> (the one you just created)",
+        "Subnet name: type <code>MyPublicSubnet</code>",
+        "Availability Zone: select any (e.g. <code>us-east-1a</code>)",
+        "IPv4 CIDR block: type <code>10.0.1.0/24</code>  (gives 256 IPs inside the subnet)",
+        "Click <code>Create subnet</code>"
+      ]
+    },
+    {
+      title:"Create an Internet Gateway",
+      where:"VPC → Internet Gateways",
+      details:[
+        "On left menu click <code>Internet gateways</code>",
+        "Click <code>Create internet gateway</code>",
+        "Name tag: type <code>MyIGW</code>",
+        "Click <code>Create internet gateway</code>",
+        "After creation: click <code>Actions</code> → <code>Attach to VPC</code>",
+        "Select <code>MyVPC</code> from dropdown",
+        "Click <code>Attach internet gateway</code>",
+        "This connects your VPC to the internet"
+      ]
+    },
+    {
+      title:"Update Route Table to allow internet access",
+      where:"VPC → Route Tables",
+      details:[
+        "On left menu click <code>Route tables</code>",
+        "You will see a route table associated with your VPC — click on it",
+        "Click the <code>Routes</code> tab at the bottom",
+        "Click <code>Edit routes</code>",
+        "Click <code>Add route</code>",
+        "Destination: type <code>0.0.0.0/0</code>  (means 'all internet traffic')",
+        "Target: click the dropdown → select <code>Internet Gateway</code> → select <code>MyIGW</code>",
+        "Click <code>Save changes</code>",
+        "Now click <code>Subnet associations</code> tab → Edit subnet associations → select MyPublicSubnet → Save"
+      ]
+    },
+    {
+      title:"Create a Security Group",
+      where:"VPC → Security Groups",
+      details:[
+        "On left menu click <code>Security groups</code>",
+        "Click <code>Create security group</code>",
+        "Security group name: <code>MyWebSG</code>",
+        "Description: <code>Allow HTTP and SSH</code>",
+        "VPC: select <code>MyVPC</code>",
+        "Under <code>Inbound rules</code> click <code>Add rule</code>:",
+        "Rule 1: Type=<code>SSH</code>, Port=<code>22</code>, Source=<code>My IP</code> (allows only your computer to SSH)",
+        "Rule 2: Type=<code>HTTP</code>, Port=<code>80</code>, Source=<code>Anywhere (0.0.0.0/0)</code>",
+        "Leave Outbound rules as default (allow all)",
+        "Click <code>Create security group</code>"
+      ]
+    },
+    {
+      title:"Create a Network ACL",
+      where:"VPC → Network ACLs",
+      details:[
+        "On left menu click <code>Network ACLs</code>",
+        "Click <code>Create network ACL</code>",
+        "Name: <code>MyNACL</code>, VPC: select <code>MyVPC</code>",
+        "Click <code>Create network ACL</code>",
+        "Click on the NACL → click <code>Inbound rules</code> tab → <code>Edit inbound rules</code>",
+        "Add Rule: Rule#=<code>100</code>, Type=<code>HTTP (80)</code>, Allow/Deny=<code>Allow</code>",
+        "Add Rule: Rule#=<code>200</code>, Type=<code>SSH (22)</code>, Allow/Deny=<code>Allow</code>",
+        "Add Rule: Rule#=<code>32767</code>, Type=<code>All traffic</code>, Allow/Deny=<code>Deny</code>",
+        "Click Save. Then do same for Outbound rules — allow port 80 and all ephemeral ports (1024-65535)",
+        "Click <code>Subnet associations</code> → Edit → associate <code>MyPublicSubnet</code>"
+      ],
+      warn:"NACLs are stateless — you must allow BOTH inbound AND outbound rules separately"
+    },
+    {
+      title:"Launch EC2 inside your VPC to test",
+      where:"EC2 → Launch Instance",
+      details:[
+        "Go to EC2 → Launch Instance",
+        "Choose Amazon Linux 2, t2.micro",
+        "Under <code>Network settings</code> → Edit",
+        "VPC: select <code>MyVPC</code>",
+        "Subnet: select <code>MyPublicSubnet</code>",
+        "Auto-assign public IP: <code>Enable</code>",
+        "Security group: select <code>MyWebSG</code>",
+        "Launch with a key pair",
+        "This EC2 is now inside YOUR custom VPC with your security rules!"
+      ],
+      success:"EC2 running inside your VPC with custom Security Group and NACL = Practical 3 complete!"
+    }
+  ]
+},
+{
+  id:4, label:"P4: Lambda + S3",
+  accent:"#993556", accentBg:"#FBEAF0", accentTxt:"#72243E",
+  title:"Practical 4 — Lambda Function to Process S3 Data",
+  desc:"You will create a serverless function that automatically runs whenever a file is uploaded to S3. The function reads the file and logs its content — no server management needed!",
+  what:"Lambda is a serverless compute service — you write a function and AWS runs it automatically when triggered. You don't manage any servers. You pay only when the function actually runs.",
+  steps:[
+    {
+      title:"Create an S3 bucket for input files",
+      where:"AWS Console → S3",
+      details:[
+        "Go to S3 → Create bucket",
+        "Name: <code>mylambda-input-bucket-yourname</code> (must be unique)",
+        "Region: <code>us-east-1</code>",
+        "Keep Block Public Access ON (we don't need public access here)",
+        "Click <code>Create bucket</code>"
+      ]
+    },
+    {
+      title:"Go to Lambda service",
+      where:"AWS Console → Search 'Lambda'",
+      details:[
+        "In top search bar type <code>Lambda</code>",
+        "Click <code>Lambda</code> from results",
+        "You land on Lambda Dashboard"
+      ]
+    },
+    {
+      title:"Create a new Lambda function",
+      where:"Lambda Dashboard → Create function",
+      details:[
+        "Click <code>Create function</code> (orange button)",
+        "Select <code>Author from scratch</code>",
+        "Function name: type <code>ProcessS3File</code>",
+        "Runtime: select <code>Python 3.12</code>",
+        "Architecture: <code>x86_64</code>",
+        "Under Permissions → <code>Create a new role with basic Lambda permissions</code>",
+        "Click <code>Create function</code>",
+        "Wait a few seconds — Lambda creates your function"
+      ]
+    },
+    {
+      title:"Write the Lambda function code",
+      where:"Lambda → Code tab",
+      details:[
+        "After creation you see a code editor — click on <code>lambda_function.py</code>",
+        "Delete all existing code and paste this:",
+        "<code>import boto3</code>",
+        "<code>def lambda_handler(event, context):</code>",
+        "<code>    s3 = boto3.client('s3')</code>",
+        "<code>    bucket = event['Records'][0]['s3']['bucket']['name']</code>",
+        "<code>    key = event['Records'][0]['s3']['object']['key']</code>",
+        "<code>    obj = s3.get_object(Bucket=bucket, Key=key)</code>",
+        "<code>    content = obj['Body'].read().decode('utf-8')</code>",
+        "<code>    print('File name:', key)</code>",
+        "<code>    print('File content:', content)</code>",
+        "<code>    return {'status': 'success'}</code>",
+        "Click <code>Deploy</code> button to save the code"
+      ]
+    },
+    {
+      title:"Give Lambda permission to access S3",
+      where:"Lambda → Configuration → Permissions",
+      details:[
+        "Click <code>Configuration</code> tab",
+        "Click <code>Permissions</code> on left side",
+        "Click the Role name link (it will open IAM in new tab)",
+        "In IAM → click <code>Add permissions</code> → <code>Attach policies</code>",
+        "Search for <code>AmazonS3ReadOnlyAccess</code>",
+        "Check the checkbox → click <code>Add permissions</code>",
+        "Now Lambda can read files from S3"
+      ]
+    },
+    {
+      title:"Add S3 trigger to Lambda",
+      where:"Lambda → Function overview → Add trigger",
+      details:[
+        "Go back to your Lambda function page",
+        "Click <code>Add trigger</code> button",
+        "From dropdown select <code>S3</code>",
+        "Bucket: select <code>mylambda-input-bucket-yourname</code>",
+        "Event types: <code>PUT</code> (triggers when a file is uploaded)",
+        "Check the acknowledgement checkbox at the bottom",
+        "Click <code>Add</code>",
+        "Now Lambda will automatically trigger when you upload a file to S3"
+      ]
+    },
+    {
+      title:"Test it — upload a file and see Lambda run",
+      where:"S3 → your bucket → Upload",
+      details:[
+        "On your computer: open Notepad, type <code>Hello Lambda from S3!</code>, save as <code>test.txt</code>",
+        "Go to S3 → your bucket → click <code>Upload</code> → upload <code>test.txt</code>",
+        "Now go back to Lambda → click <code>Monitor</code> tab",
+        "Click <code>View CloudWatch logs</code>",
+        "Click on the latest log stream",
+        "You will see: File name: test.txt and File content: Hello Lambda from S3!"
+      ],
+      success:"Lambda ran automatically when file was uploaded and printed the content = Practical 4 complete!"
+    }
+  ]
+},
+{
+  id:5, label:"P5: CloudFormation",
+  accent:"#534AB7", accentBg:"#EEEDFE", accentTxt:"#3C3489",
+  title:"Practical 5 — CloudFormation Infrastructure as Code",
+  desc:"Instead of clicking in the console, you will write a YAML file that describes what AWS resources you want, and CloudFormation creates them all automatically.",
+  what:"CloudFormation = Infrastructure as Code (IaC). You write a template (YAML/JSON file) describing your AWS resources. CloudFormation reads it and creates/manages those resources. If you delete the stack, all resources are deleted too.",
+  steps:[
+    {
+      title:"Create the CloudFormation template file",
+      where:"Your computer → Notepad",
+      details:[
+        "Open Notepad (Windows) or any text editor",
+        "Carefully type or paste this YAML exactly (spacing matters in YAML!):",
+        "<code>AWSTemplateFormatVersion: '2010-09-09'</code>",
+        "<code>Description: My first CloudFormation stack</code>",
+        "<code>Resources:</code>",
+        "<code>  MyS3Bucket:</code>",
+        "<code>    Type: AWS::S3::Bucket</code>",
+        "<code>    Properties:</code>",
+        "<code>      BucketName: my-cfn-demo-yourname-123</code>",
+        "<code>  MySecurityGroup:</code>",
+        "<code>    Type: AWS::EC2::SecurityGroup</code>",
+        "<code>    Properties:</code>",
+        "<code>      GroupDescription: Demo SG from CloudFormation</code>",
+        "Save the file as <code>mytemplate.yaml</code> on Desktop"
+      ],
+      warn:"YAML uses spaces (not tabs) for indentation. Use exactly 2 spaces for each level"
+    },
+    {
+      title:"Go to CloudFormation service",
+      where:"AWS Console → Search 'CloudFormation'",
+      details:[
+        "Search for <code>CloudFormation</code> in top search bar",
+        "Click <code>CloudFormation</code>",
+        "You land on CloudFormation Stacks page"
+      ]
+    },
+    {
+      title:"Create a new stack",
+      where:"CloudFormation → Create stack",
+      details:[
+        "Click <code>Create stack</code> → select <code>With new resources (standard)</code>",
+        "Under 'Specify template': select <code>Upload a template file</code>",
+        "Click <code>Choose file</code> → select your <code>mytemplate.yaml</code> from Desktop",
+        "Click <code>Next</code>"
+      ]
+    },
+    {
+      title:"Configure the stack",
+      where:"Stack details page",
+      details:[
+        "Stack name: type <code>MyDemoStack</code>",
+        "No parameters needed for our simple template",
+        "Click <code>Next</code>",
+        "On Configure stack options page — leave everything default",
+        "Click <code>Next</code>",
+        "Review page — scroll to the bottom",
+        "Click <code>Submit</code> (or 'Create stack')"
+      ]
+    },
+    {
+      title:"Watch resources being created",
+      where:"CloudFormation → Stack → Events tab",
+      details:[
+        "You are now on your stack's page",
+        "Click the <code>Events</code> tab",
+        "Refresh every 30 seconds — you will see events like:",
+        "<code>CREATE_IN_PROGRESS</code> → resources being created",
+        "<code>CREATE_COMPLETE</code> → resource created successfully",
+        "Wait until the stack status (top of page) shows <code>CREATE_COMPLETE</code> in green"
+      ]
+    },
+    {
+      title:"Verify resources were created",
+      where:"CloudFormation → Stack → Resources tab",
+      details:[
+        "Click the <code>Resources</code> tab on your stack",
+        "You will see: MyS3Bucket and MySecurityGroup listed",
+        "Click on the S3 Bucket link — it opens S3 and shows your bucket was created!",
+        "CloudFormation created these resources from your YAML file automatically"
+      ]
+    },
+    {
+      title:"Delete the stack (cleanup + demo)",
+      where:"CloudFormation → Select stack → Delete",
+      details:[
+        "Select your stack (checkbox)",
+        "Click <code>Delete</code> → Confirm",
+        "Watch the Events tab — status changes to DELETE_IN_PROGRESS",
+        "After a minute: stack is gone AND the S3 bucket is also auto-deleted!",
+        "This shows the power of IaC — one delete removes everything"
+      ],
+      success:"Resources created and deleted automatically via YAML template = Practical 5 complete!"
+    }
+  ]
+},
+{
+  id:6, label:"P6: Load Balancer",
+  accent:"#0F6E56", accentBg:"#E1F5EE", accentTxt:"#085041",
+  title:"Practical 6 — Elastic Load Balancer across EC2 Instances",
+  desc:"You will launch two EC2 web servers and put a Load Balancer in front of them. The load balancer automatically distributes visitors between the two servers.",
+  what:"ELB = Elastic Load Balancer. It sits in front of multiple servers and splits incoming traffic evenly. If one server goes down, ELB sends all traffic to the other. This gives high availability and scalability.",
+  steps:[
+    {
+      title:"Launch EC2 Instance 1",
+      where:"EC2 → Launch Instance",
+      details:[
+        "Go to EC2 → Launch Instance",
+        "Name: <code>WebServer1</code>",
+        "AMI: Amazon Linux 2, Instance type: t2.micro",
+        "Key pair: use existing or create new",
+        "Security Group: allow HTTP (80) from Anywhere + SSH (22)",
+        "Expand <code>Advanced details</code> at the bottom",
+        "Scroll to <code>User data</code> text box — paste this script:",
+        "<code>#!/bin/bash</code>",
+        "<code>yum install httpd -y</code>",
+        "<code>systemctl start httpd</code>",
+        "<code>echo '&lt;h1&gt;This is SERVER 1&lt;/h1&gt;' &gt; /var/www/html/index.html</code>",
+        "Click Launch instance",
+        "This script automatically installs Apache and creates a webpage when the instance starts"
+      ]
+    },
+    {
+      title:"Launch EC2 Instance 2",
+      where:"EC2 → Launch Instance",
+      details:[
+        "Repeat exact same steps as above",
+        "Name: <code>WebServer2</code>",
+        "Same AMI, instance type, security group",
+        "In User data, paste this script (note: SERVER 2):",
+        "<code>#!/bin/bash</code>",
+        "<code>yum install httpd -y</code>",
+        "<code>systemctl start httpd</code>",
+        "<code>echo '&lt;h1&gt;This is SERVER 2&lt;/h1&gt;' &gt; /var/www/html/index.html</code>",
+        "Launch instance",
+        "Wait for both instances to show 'Running' state"
+      ]
+    },
+    {
+      title:"Create a Target Group",
+      where:"EC2 → Target Groups",
+      details:[
+        "In EC2 left menu scroll down to <code>Load Balancing</code> → click <code>Target groups</code>",
+        "Click <code>Create target group</code>",
+        "Choose a target type: <code>Instances</code>",
+        "Target group name: <code>MyWebTargetGroup</code>",
+        "Protocol: <code>HTTP</code>, Port: <code>80</code>",
+        "VPC: select default VPC",
+        "Health check protocol: HTTP, Health check path: <code>/</code>",
+        "Click <code>Next</code>",
+        "Select both <code>WebServer1</code> and <code>WebServer2</code> checkboxes",
+        "Click <code>Include as pending below</code>",
+        "Click <code>Create target group</code>"
+      ]
+    },
+    {
+      title:"Create Application Load Balancer",
+      where:"EC2 → Load Balancers",
+      details:[
+        "In left menu click <code>Load Balancers</code>",
+        "Click <code>Create load balancer</code>",
+        "Select <code>Application Load Balancer</code> → click Create",
+        "Load balancer name: <code>MyALB</code>",
+        "Scheme: <code>Internet-facing</code>",
+        "IP address type: <code>IPv4</code>",
+        "VPC: select default VPC",
+        "Mappings: check ALL available Availability Zones (at least 2)",
+        "Security groups: select the security group with HTTP port 80 allowed"
+      ]
+    },
+    {
+      title:"Configure listener and forward to target group",
+      where:"Create ALB page → Listeners section",
+      details:[
+        "Under <code>Listeners and routing</code>:",
+        "Protocol: <code>HTTP</code>, Port: <code>80</code>",
+        "Default action: Forward to → select <code>MyWebTargetGroup</code>",
+        "Click <code>Create load balancer</code>",
+        "Wait 2-3 minutes for state to become <code>Active</code>"
+      ]
+    },
+    {
+      title:"Test load balancing in browser",
+      where:"Browser",
+      details:[
+        "Click on your load balancer name",
+        "Copy the <code>DNS name</code> (looks like: MyALB-123456.us-east-1.elb.amazonaws.com)",
+        "Open browser → paste the DNS name → press Enter",
+        "You see either 'This is SERVER 1' or 'This is SERVER 2'",
+        "Keep refreshing the page — sometimes you see Server 1, sometimes Server 2!",
+        "This proves the load balancer is distributing traffic between both servers"
+      ],
+      success:"Refreshing shows different servers = load balancing working = Practical 6 complete!"
+    }
+  ]
+},
+{
+  id:7, label:"P7: CodePipeline",
+  accent:"#993C1D", accentBg:"#FAECE7", accentTxt:"#712B13",
+  title:"Practical 7 — CodePipeline for Automated Deployment",
+  desc:"You will set up a CI/CD pipeline that automatically detects code changes and deploys your application. When you push code, the pipeline runs automatically.",
+  what:"CodePipeline = automated assembly line for your code. It has stages: Source (get code) → Build (compile/test) → Deploy (push to servers). Every code push triggers the full pipeline automatically. No manual deployment needed.",
+  steps:[
+    {
+      title:"Create a CodeCommit repository (code storage)",
+      where:"AWS Console → Search 'CodeCommit'",
+      details:[
+        "Search for <code>CodeCommit</code> → click it",
+        "Click <code>Create repository</code>",
+        "Repository name: <code>MyWebApp</code>",
+        "Description: My web application",
+        "Click <code>Create</code>",
+        "After creation, click <code>Add file</code> → <code>Create file</code>",
+        "Filename: <code>index.html</code>",
+        "Content: <code>&lt;html&gt;&lt;h1&gt;Version 1 - Hello from CodePipeline!&lt;/h1&gt;&lt;/html&gt;</code>",
+        "Author name: your name, Email: your email",
+        "Commit message: <code>Initial commit</code>",
+        "Click <code>Commit changes</code>"
+      ]
+    },
+    {
+      title:"Create an S3 bucket for deployment target",
+      where:"AWS Console → S3",
+      details:[
+        "Go to S3 → Create bucket",
+        "Name: <code>mypipeline-deploy-yourname</code>",
+        "Uncheck Block all public access → confirm",
+        "Enable Static website hosting (Properties tab) with index.html",
+        "Add public bucket policy (same as Practical 2)",
+        "This S3 bucket is where CodePipeline will deploy your website"
+      ]
+    },
+    {
+      title:"Go to CodePipeline and create pipeline",
+      where:"AWS Console → Search 'CodePipeline'",
+      details:[
+        "Search for <code>CodePipeline</code> → click it",
+        "Click <code>Create pipeline</code>",
+        "Pipeline name: <code>MyDeployPipeline</code>",
+        "Execution mode: <code>Superseded</code>",
+        "Service role: <code>New service role</code> (auto-creates permissions)",
+        "Click <code>Next</code>"
+      ]
+    },
+    {
+      title:"Configure Source stage (where code comes from)",
+      where:"CodePipeline → Add source stage",
+      details:[
+        "Source provider: <code>AWS CodeCommit</code>",
+        "Repository name: select <code>MyWebApp</code>",
+        "Branch name: <code>main</code>",
+        "Detection options: <code>Amazon CloudWatch Events (recommended)</code>  — auto detects changes",
+        "Output artifact format: <code>CodePipeline default</code>",
+        "Click <code>Next</code>"
+      ]
+    },
+    {
+      title:"Skip Build stage (not needed for simple HTML)",
+      where:"Add build stage",
+      details:[
+        "On the Add build stage page",
+        "Click <code>Skip build stage</code>",
+        "Click <code>Skip</code> on the confirmation popup",
+        "We don't need a build step for simple HTML — we deploy directly"
+      ]
+    },
+    {
+      title:"Configure Deploy stage (where to deploy)",
+      where:"Add deploy stage",
+      details:[
+        "Deploy provider: <code>Amazon S3</code>",
+        "Region: <code>US East (N. Virginia)</code>",
+        "Bucket: select <code>mypipeline-deploy-yourname</code>",
+        "Check the box: <code>Extract file before deploy</code>",
+        "Click <code>Next</code>",
+        "Review everything → click <code>Create pipeline</code>"
+      ]
+    },
+    {
+      title:"Watch pipeline run automatically",
+      where:"CodePipeline → your pipeline",
+      details:[
+        "Pipeline starts running automatically!",
+        "You see stages: Source → Deploy",
+        "Green = success, Blue = in progress",
+        "Wait 1-2 minutes for all stages to show green checkmarks",
+        "Now open your S3 website URL — you see 'Version 1 - Hello from CodePipeline!'"
+      ]
+    },
+    {
+      title:"Test auto-deployment by changing code",
+      where:"CodeCommit → your repo → index.html",
+      details:[
+        "Go to CodeCommit → MyWebApp → click on index.html",
+        "Click <code>Edit</code>",
+        "Change the text to: <code>&lt;h1&gt;Version 2 - Auto Deployed!&lt;/h1&gt;</code>",
+        "Commit changes",
+        "Immediately go to CodePipeline — the pipeline auto-triggered!",
+        "Wait for green → refresh your S3 website — it now shows Version 2!"
+      ],
+      success:"Code change auto-triggers pipeline and deploys = Practical 7 complete!"
+    }
+  ]
+},
+{
+  id:8, label:"P8: CloudWatch",
+  accent:"#5F5E5A", accentBg:"#F1EFE8", accentTxt:"#2C2C2A",
+  title:"Practical 8 — CloudWatch Monitoring and Alarms",
+  desc:"You will set up monitoring for your EC2 instance — create a dashboard with live graphs, set up an alarm that sends you an email when CPU usage is too high.",
+  what:"CloudWatch = AWS monitoring service. It automatically collects metrics (CPU, network, disk) from all your AWS services. You can view graphs, set alarms, and take automated actions. Think of it as the health monitor for your entire AWS infrastructure.",
+  steps:[
+    {
+      title:"Make sure you have an EC2 instance running",
+      where:"EC2 → Instances",
+      details:[
+        "You need at least one running EC2 instance for metrics",
+        "If you completed Practical 1, use that instance",
+        "If not, quickly launch one: EC2 → Launch Instance → Amazon Linux 2 → t2.micro → Launch",
+        "Wait for it to be in 'Running' state"
+      ]
+    },
+    {
+      title:"Go to CloudWatch service",
+      where:"AWS Console → Search 'CloudWatch'",
+      details:[
+        "Search for <code>CloudWatch</code> → click it",
+        "You land on CloudWatch Overview page",
+        "Left menu has: Dashboards, Alarms, Logs, Metrics — we'll use all of these"
+      ]
+    },
+    {
+      title:"Create a Dashboard",
+      where:"CloudWatch → Dashboards → Create dashboard",
+      details:[
+        "In left menu click <code>Dashboards</code>",
+        "Click <code>Create dashboard</code>",
+        "Dashboard name: type <code>MyServerDashboard</code>",
+        "Click <code>Create dashboard</code>",
+        "A popup appears to add widget — select <code>Line</code> graph → click <code>Next</code>",
+        "Select <code>Metrics</code> → click <code>Next</code>"
+      ]
+    },
+    {
+      title:"Add CPU metric to dashboard",
+      where:"CloudWatch → Add metric widget",
+      details:[
+        "In the metric browser: click <code>EC2</code> → <code>Per-Instance Metrics</code>",
+        "Find your instance ID in the list",
+        "Check the box next to <code>CPUUtilization</code>",
+        "Click <code>Create widget</code>",
+        "You now see a live graph of your EC2 CPU usage!",
+        "Click <code>Add widget</code> again to add more metrics if you want",
+        "Click <code>Save dashboard</code> (top right)"
+      ]
+    },
+    {
+      title:"Create an SNS Topic to receive email alerts",
+      where:"AWS Console → Search 'SNS'",
+      details:[
+        "Open new tab → search for <code>SNS</code> → click Simple Notification Service",
+        "Click <code>Create topic</code>",
+        "Type: <code>Standard</code>",
+        "Name: <code>CPUAlertTopic</code>",
+        "Click <code>Create topic</code>",
+        "Click <code>Create subscription</code>",
+        "Protocol: <code>Email</code>",
+        "Endpoint: enter YOUR email address",
+        "Click <code>Create subscription</code>",
+        "CHECK YOUR EMAIL — you will receive a confirmation email from AWS",
+        "Click <code>Confirm subscription</code> link in the email — IMPORTANT!"
+      ],
+      warn:"You must confirm the email subscription or you will not receive alarm notifications"
+    },
+    {
+      title:"Create a CloudWatch Alarm",
+      where:"CloudWatch → Alarms → Create alarm",
+      details:[
+        "Go back to CloudWatch",
+        "In left menu click <code>Alarms</code> → <code>All alarms</code>",
+        "Click <code>Create alarm</code>",
+        "Click <code>Select metric</code>",
+        "Click <code>EC2</code> → <code>Per-Instance Metrics</code>",
+        "Find your instance → check <code>CPUUtilization</code> → click <code>Select metric</code>",
+        "Period: <code>5 minutes</code>",
+        "Threshold type: <code>Static</code>",
+        "Condition: <code>Greater than</code>, value: <code>70</code>  (alarm if CPU > 70%)",
+        "Click <code>Next</code>"
+      ]
+    },
+    {
+      title:"Configure alarm notification",
+      where:"Configure actions page",
+      details:[
+        "Alarm state trigger: <code>In alarm</code>",
+        "Send notification to SNS topic: select <code>CPUAlertTopic</code>",
+        "Click <code>Next</code>",
+        "Alarm name: type <code>HighCPUAlarm</code>",
+        "Description: CPU usage exceeded 70%",
+        "Click <code>Next</code> → <code>Create alarm</code>",
+        "Your alarm is created! Status shows <code>OK</code> (CPU is normal right now)"
+      ]
+    },
+    {
+      title:"View Logs and demonstrate monitoring",
+      where:"CloudWatch → Log groups",
+      details:[
+        "In left menu click <code>Log groups</code>",
+        "If you did Practical 4 (Lambda), you will see Lambda log groups here",
+        "Click on any log group → click on a log stream → see actual logs!",
+        "Go back to your Dashboard → show the CPU graph to the examiner",
+        "Go to Alarms → show the HighCPUAlarm in OK state",
+        "Explain: if CPU goes above 70%, the alarm triggers and sends email notification"
+      ],
+      success:"Dashboard with metrics + Alarm configured + Logs visible = Practical 8 complete!"
+    }
+  ]
+}
+];
+
+let current = 0;
+let openStep = null;
+
+const nav = document.getElementById('nav');
+const content = document.getElementById('content');
+
+practicals.forEach((p, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'nav-btn' + (i === 0 ? ' active' : '');
+  btn.textContent = p.label;
+  btn.onclick = () => {
+    current = i;
+    openStep = null;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  };
+  nav.appendChild(btn);
+});
+
+function render() {
+  const p = practicals[current];
+  const totalSteps = p.steps.length;
+  
+  let progressHtml = '<div class="progress">';
+  p.steps.forEach((_, i) => {
+    progressHtml += `<div class="prog-dot" style="background:${i < totalSteps ? p.accent : 'var(--color-border-tertiary)'}; width:${openStep === i ? 10 : 7}px; height:${openStep === i ? 10 : 7}px"></div>`;
+    if (i < totalSteps - 1) progressHtml += '<div class="prog-line"></div>';
+  });
+  progressHtml += '</div>';
+
+  let stepsHtml = p.steps.map((s, i) => {
+    const isOpen = openStep === i;
+    let detailsHtml = s.details.map(d => `<div class="detail-row"><div class="dot" style="background:${p.accent}"></div><div class="detail-text">${d}</div></div>`).join('');
+    let extraHtml = '';
+    if (s.warn) extraHtml += `<div class="warn-box"><strong>Warning:</strong> ${s.warn}</div>`;
+    if (s.success) extraHtml += `<div class="success-box"><strong>Result:</strong> ${s.success}</div>`;
+    return `
+      <div class="step-card">
+        <div class="step-head" onclick="toggleStep(${i})">
+          <div class="step-circle" style="background:${p.accentBg};color:${p.accentTxt}">${i+1}</div>
+          <div class="step-main">
+            <div class="step-title">${s.title}</div>
+            <div class="step-where">${s.where}</div>
+          </div>
+          <div class="step-arrow ${isOpen ? 'open' : ''}">&#9654;</div>
+        </div>
+        <div class="step-body ${isOpen ? 'open' : ''}">
+          ${detailsHtml}
+          ${extraHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  content.innerHTML = `
+    <div class="prac-title">${p.title}</div>
+    <div class="prac-desc">${p.desc}</div>
+    <div class="what-box">
+      <div class="what-label">What is this?</div>
+      <div class="what-text">${p.what}</div>
+    </div>
+    ${progressHtml}
+    <div class="section-label">${totalSteps} steps — click each to expand</div>
+    ${stepsHtml}
+  `;
+}
+
+function toggleStep(i) {
+  openStep = openStep === i ? null : i;
+  render();
+}
+
+render();
+</script>
